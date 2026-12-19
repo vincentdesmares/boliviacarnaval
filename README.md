@@ -59,3 +59,7 @@ Each photo links to its album. The animation stops when the header is off screen
 - `regalo/og.jpg` is the preview shown when the link is shared.
 - To record the animation as a video for Instagram, TikTok or WhatsApp, see the top of `regalo/record-video.js`
   (needs Node, Playwright and ffmpeg): `node regalo/record-video.js es 9x16` gives `regalo-es-9x16.mp4`.
+- The videos' sound is `regalo/audio/soundtrack-es.m4a` and `soundtrack-fr.m4a` (22.5 s), made with ElevenLabs:
+  a voice-over (voices Kate in Spanish and Adina in French), a Christmas and Andean instrumental, and sound effects.
+  It follows the timeline in `regalo.js` (the price appears at 10.25 s, when the voice says "cien euros"):
+  if you change a text or a timing, the voice-over has to be made again.

@@ -16,10 +16,10 @@ const REDUCED = !RENDER && matchMedia('(prefers-reduced-motion: reduce)').matche
 // Timeline, in seconds.
 const T_SHAKES = [1.5, 2.2, 2.8];
 const T_OPEN = 3.35;
-const T_STRIKE = 7.55;
-const T_PRICE = 8.05;
-const T_REPLAY = 11.5;
-const T_REST = 12; // still frame shown with "reduce motion"
+const T_STRIKE = 9.75;
+const T_PRICE = 10.25; // the voice-over says "cien euros" here
+const T_REPLAY = 14;
+const T_REST = 14; // still frame shown with "reduce motion"
 
 // Album covers printed as instant photos, with the city written on the white border.
 const PHOTOS = [
