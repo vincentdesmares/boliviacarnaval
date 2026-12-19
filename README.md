@@ -51,3 +51,11 @@ Then open http://localhost:8000.
 The home page header is a 3D tunnel of album photos (`css/hero3d.css`, `js/hero3d.js`, `js/hero-tunel.js`).
 It uses small thumbnails from `img/hero/` (320×240): when you add an album, add its thumbnail there too.
 Each photo links to its album. The animation stops when the header is off screen and respects "reduce motion".
+
+## Christmas offer page (`regalo/`)
+**https://vincentdesmares.github.io/boliviacarnaval/regalo/**: a gift wrapped in an aguayo opens and the year's photos fly out of it (Three.js, loaded from jsDelivr).
+- Texts are in the `TEXT` block at the top of `regalo/regalo.js` (Spanish, French, English). The language follows the browser; `?lang=fr` forces it.
+- The photos are album covers listed in `PHOTOS` in the same file, with the city written on each print.
+- `regalo/og.jpg` is the preview shown when the link is shared.
+- To record the animation as a video for Instagram, TikTok or WhatsApp, see the top of `regalo/record-video.js`
+  (needs Node, Playwright and ffmpeg): `node regalo/record-video.js es 9x16` gives `regalo-es-9x16.mp4`.

@@ -1,0 +1,136 @@
+:root {
+  --bg: #14110f;
+  --text: #f4ede6;
+  --muted: #cbbfb2;
+  --red: #e0452f;
+  --gold: #f2c230;
+  --serif: "Fraunces", Georgia, serif;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); }
+body { font: 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+
+#scene {
+  position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+  touch-action: none; cursor: grab;
+}
+#scene:active { cursor: grabbing; }
+
+/* Text over the 3D scene. Each .anim element is driven by the timeline in regalo.js. */
+.ui { position: fixed; inset: 0; pointer-events: none; }
+.ui a, .ui button { pointer-events: auto; }
+.anim { opacity: 0; will-change: opacity, transform, filter; }
+.words .w { display: inline-block; opacity: 0; will-change: opacity, transform, filter; }
+
+.bar {
+  position: absolute; top: 0; left: 0; right: 0;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: max(10px, env(safe-area-inset-top)) 14px 0;
+  font-size: .8rem;
+}
+.back { color: var(--muted); text-decoration: none; font-weight: 500; }
+.back:hover { color: var(--gold); }
+.langs { display: flex; gap: 4px; }
+.langs button {
+  background: none; color: var(--muted); border: 1px solid transparent; border-radius: 999px;
+  padding: 3px 8px; font: 600 .75rem var(--sans); cursor: pointer;
+}
+.langs button[aria-pressed="true"] { color: var(--text); border-color: rgba(244, 237, 230, .35); }
+
+/* Darkens the bottom of the scene so the offer stays readable over the gift. */
+.scrim {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 62%;
+  background: linear-gradient(to bottom, rgba(14, 8, 6, 0) 0%, rgba(14, 8, 6, .55) 32%, rgba(14, 8, 6, .72) 100%);
+}
+
+.top, .bottom {
+  position: absolute; left: 6vw; right: 6vw; text-align: center;
+  text-shadow: 0 2px 18px rgba(10, 6, 5, .75), 0 1px 3px rgba(10, 6, 5, .6);
+}
+.top { top: 7.5vh; }
+.bottom { bottom: max(4.5vh, env(safe-area-inset-bottom)); }
+
+.eyebrow {
+  margin: 0 0 1.2vh; color: var(--gold); font-weight: 600;
+  font-size: clamp(13px, 1.9vh, 22px);
+}
+.titles { display: grid; }
+.titles > * { grid-area: 1 / 1; }
+.teaser, .title {
+  margin: 0; font-family: var(--serif); font-weight: 800; line-height: 1.04;
+  font-size: min(11vw, 6.3vh); letter-spacing: -.01em; text-wrap: balance;
+}
+.teaser { font-weight: 600; font-style: normal; }
+
+.sub {
+  margin: 0 auto 1.5vh; max-width: 30em; color: var(--text);
+  font-size: clamp(15px, 2.05vh, 23px); line-height: 1.38; text-wrap: balance;
+}
+.price {
+  margin: 0; display: flex; justify-content: center; align-items: baseline; gap: min(4.5vw, 2.6vh);
+  font-family: var(--serif); font-weight: 800; line-height: 1;
+}
+.old { position: relative; color: var(--muted); font-size: min(6.4vw, 3.6vh); font-weight: 600; opacity: 0; }
+.strike {
+  position: absolute; left: -6%; top: 52%; height: .11em; width: 112%;
+  background: var(--red); border-radius: 2px; transform-origin: left center; transform: scaleX(0) rotate(-8deg);
+}
+.new { display: inline-block; color: var(--gold); font-size: min(17vw, 9.6vh); opacity: 0; }
+.dates { margin: 1.2vh 0 0; color: var(--text); font-weight: 600; font-size: clamp(15px, 2.05vh, 23px); }
+.cta {
+  margin-top: 1.7vh; display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: .5em .7em;
+}
+.cta-lead { margin: 0; max-width: 11em; color: var(--text); font-size: clamp(13px, 1.75vh, 20px); line-height: 1.25; text-align: right; }
+.btn {
+  display: inline-flex; align-items: center; gap: .5em;
+  padding: .62em 1.2em; border-radius: 999px; text-decoration: none; text-shadow: none;
+  background: var(--red); color: #fff; font-weight: 600; font-size: clamp(15px, 2.05vh, 24px);
+  box-shadow: 0 6px 24px rgba(224, 69, 47, .35);
+}
+.btn:hover { background: #c93a26; }
+
+.hint {
+  position: absolute; left: 0; right: 0; bottom: 14vh; margin: 0; text-align: center;
+  color: var(--muted); font-size: .95rem; opacity: 0;
+}
+.replay {
+  position: absolute; right: 14px; bottom: max(14px, env(safe-area-inset-bottom));
+  background: rgba(20, 17, 15, .6); color: var(--muted); border: 1px solid rgba(244, 237, 230, .25);
+  border-radius: 999px; padding: 6px 12px; font: 500 .8rem var(--sans); cursor: pointer;
+}
+.replay:hover { color: var(--text); border-color: var(--gold); }
+
+/* Wide screens: text on the left, the gift on the right. */
+@media (min-aspect-ratio: 5/4) {
+  .top, .bottom { left: 6vw; right: auto; width: min(40vw, 560px); text-align: left; }
+  .top { top: 14vh; }
+  .bottom { bottom: 12vh; }
+  .teaser, .title { font-size: min(5.2vw, 8.4vh); }
+  .eyebrow, .dates { font-size: clamp(14px, 2.1vh, 22px); }
+  .sub { margin-left: 0; font-size: clamp(15px, 2.2vh, 22px); }
+  .price { justify-content: flex-start; }
+  .cta { justify-content: flex-start; }
+  .old { font-size: min(3vw, 5vh); }
+  .new { font-size: min(7.5vw, 13vh); }
+  .hint { left: 50%; right: 0; }
+  .scrim { top: 0; right: auto; width: 60%; height: auto; background: linear-gradient(to right, rgba(14, 8, 6, .7) 0%, rgba(14, 8, 6, .45) 60%, rgba(14, 8, 6, 0) 100%); }
+}
+
+/* Fallback when the 3D scene cannot start. */
+.static .anim, .static .words .w, .static .old, .static .new { opacity: 1 !important; transform: none !important; filter: none !important; }
+.static .strike { transform: rotate(-8deg); }
+.static .teaser, .static .hint, .static .scrim { display: none; }
+
+/* Video capture: no page controls, and text kept out of the areas Instagram and TikTok cover. */
+.render .live-only { display: none !important; }
+.render .top { top: 10.5vh; }
+.render .bottom { bottom: 17.5vh; }
+@media (min-aspect-ratio: 7/10) and (max-aspect-ratio: 5/4) { /* 4:5 feed posts have no overlay */
+  .render .top { top: 5.5vh; }
+  .render .bottom { bottom: 5.5vh; }
+}
+
+.noscript { position: fixed; inset: auto 6vw 10vh; text-align: center; }
