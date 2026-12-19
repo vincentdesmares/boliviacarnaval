@@ -68,6 +68,17 @@ h3 { font-size: 1.2rem; font-weight: 600; margin-top: 1.2em; }
 .btn-primary { background: var(--red); border-color: var(--red); color: #fff; }
 .btn-primary:hover { background: #c93a26; border-color: #c93a26; }
 
+/* Christmas offer link, at the top of the hero */
+.promo {
+  display: inline-block; max-width: 100%; text-align: center;
+  margin: 0 0 18px; padding: 8px 16px; border-radius: 18px;
+  background: rgba(20, 17, 15, .72); border: 1px solid rgba(242, 194, 48, .6);
+  color: var(--text); text-decoration: none; font-size: .92rem; font-weight: 500; line-height: 1.35;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .4);
+}
+.promo:hover { border-color: var(--gold); }
+.promo-go { margin-left: .3em; color: var(--gold); font-weight: 600; white-space: nowrap; }
+
 /* Hero */
 .eyebrow { color: var(--gold); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; font-size: .8rem; margin: 0 0 12px; }
 .lead { font-size: 1.15rem; color: var(--muted); max-width: 34em; }

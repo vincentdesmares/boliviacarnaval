@@ -7,6 +7,8 @@
     'hero.lead': 'I travel to capture Bolivian dances, whatever the group. Dancers always get their photos for free.',
     'hero.cta': 'Find your album',
     'hero.hint': 'Scroll to speed up',
+    'promo.text': 'Christmas offer: a 2-hour photo session in Barcelona for €100',
+    'promo.cta': 'See the offer →',
     'stats.albums': 'albums', 'stats.photos': 'photos', 'stats.countries': 'countries',
     'albums.title': 'Albums',
     'albums.sub': 'Tap an album to see and download the photos on Google Photos.',
@@ -57,6 +59,10 @@
   document.querySelectorAll('[data-i18n]').forEach(el => { ES[el.dataset.i18n] = el.textContent; });
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { ES[el.dataset.i18nPlaceholder] = el.placeholder; });
 
+  // Christmas offer link (regalo/): removed once the offer is over.
+  const promo = document.getElementById('promo');
+  if (promo && new Date() > new Date(promo.dataset.until)) promo.remove();
+
   let lang = 'es';
   try { lang = localStorage.getItem('lang') || 'es'; } catch (e) {}
   const t = () => (lang === 'en' ? EN : ES);
@@ -66,6 +72,7 @@
     document.querySelectorAll('[data-i18n]').forEach(el => { const v = t()[el.dataset.i18n]; if (v) el.textContent = v; });
     document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t()[el.dataset.i18nPlaceholder]; });
     document.getElementById('lang-toggle').textContent = lang === 'en' ? 'ES' : 'EN';
+    if (promo) promo.href = lang === 'en' ? 'regalo/?lang=en' : 'regalo/';
     render();
   }
   document.getElementById('lang-toggle').addEventListener('click', () => {
