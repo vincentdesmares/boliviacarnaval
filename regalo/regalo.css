@@ -64,21 +64,13 @@ body { font: 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
 }
 .teaser { font-weight: 600; font-style: normal; }
 
-.sub {
-  margin: 0 auto 1.5vh; max-width: 30em; color: var(--text);
-  font-size: clamp(15px, 2.05vh, 23px); line-height: 1.38; text-wrap: balance;
+.deadline {
+  margin: 0; font-family: var(--serif); font-weight: 800; line-height: 1.08; color: var(--gold);
+  font-size: min(8.6vw, 4.9vh); text-wrap: balance;
 }
-.price {
-  margin: 0; display: flex; justify-content: center; align-items: baseline; gap: min(4.5vw, 2.6vh);
-  font-family: var(--serif); font-weight: 800; line-height: 1;
+.vinfo { /* visually hidden; shown when the 3D scene cannot start */
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
-.old { position: relative; color: var(--muted); font-size: min(6.4vw, 3.6vh); font-weight: 600; opacity: 0; }
-.strike {
-  position: absolute; left: -6%; top: 52%; height: .11em; width: 112%;
-  background: var(--red); border-radius: 2px; transform-origin: left center; transform: scaleX(0) rotate(-8deg);
-}
-.new { display: inline-block; color: var(--gold); font-size: min(17vw, 9.6vh); opacity: 0; }
-.dates { margin: 1.2vh 0 0; color: var(--text); font-weight: 600; font-size: clamp(15px, 2.05vh, 23px); }
 .cta {
   margin-top: 1.7vh; display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
   gap: .5em .7em;
@@ -92,10 +84,6 @@ body { font: 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
 }
 .btn:hover { background: #c93a26; }
 
-.hint {
-  position: absolute; left: 0; right: 0; bottom: 14vh; margin: 0; text-align: center;
-  color: var(--muted); font-size: .95rem; opacity: 0;
-}
 .replay {
   position: absolute; right: 14px; bottom: max(14px, env(safe-area-inset-bottom));
   background: rgba(20, 17, 15, .6); color: var(--muted); border: 1px solid rgba(244, 237, 230, .25);
@@ -109,20 +97,19 @@ body { font: 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
   .top { top: 14vh; }
   .bottom { bottom: 12vh; }
   .teaser, .title { font-size: min(5.2vw, 8.4vh); }
-  .eyebrow, .dates { font-size: clamp(14px, 2.1vh, 22px); }
-  .sub { margin-left: 0; font-size: clamp(15px, 2.2vh, 22px); }
-  .price { justify-content: flex-start; }
+  .eyebrow { font-size: clamp(14px, 2.1vh, 22px); }
   .cta { justify-content: flex-start; }
-  .old { font-size: min(3vw, 5vh); }
-  .new { font-size: min(7.5vw, 13vh); }
-  .hint { left: 50%; right: 0; }
+  .deadline { font-size: min(3.6vw, 6.4vh); }
   .scrim { top: 0; right: auto; width: 60%; height: auto; background: linear-gradient(to right, rgba(14, 8, 6, .7) 0%, rgba(14, 8, 6, .45) 60%, rgba(14, 8, 6, 0) 100%); }
 }
 
 /* Fallback when the 3D scene cannot start. */
-.static .anim, .static .words .w, .static .old, .static .new { opacity: 1 !important; transform: none !important; filter: none !important; }
-.static .strike { transform: rotate(-8deg); }
-.static .teaser, .static .hint, .static .scrim { display: none; }
+.static .anim, .static .words .w { opacity: 1 !important; transform: none !important; filter: none !important; }
+.static .teaser, .static .scrim { display: none; }
+.static .vinfo {
+  position: absolute; left: 6vw; right: 6vw; top: 42vh; width: auto; height: auto; clip-path: none; white-space: normal;
+  text-align: center; font-size: 1.1rem;
+}
 
 /* Video capture: no page controls, and text kept out of the areas Instagram and TikTok cover. */
 .render .live-only { display: none !important; }

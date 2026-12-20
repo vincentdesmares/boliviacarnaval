@@ -1,6 +1,7 @@
-// Christmas offer page: a gift wrapped in aguayo shakes, opens, and the year's favourite
-// photos fly out of it as prints. Everything on screen is a function of the time t, so the
-// page plays the timeline live and ?render=1 records it frame by frame (window.__frame(t)).
+// Christmas gift page: a gift wrapped in an aguayo opens at once and a gift voucher for a photo
+// session flies out of it; "For:" is written by hand, then smiling dancers' photos fly by.
+// Everything on screen is a function of the time t, so the page plays the timeline live and
+// ?render=1 records it frame by frame (window.__frame(t)) for the videos.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -13,72 +14,90 @@ const qs = new URLSearchParams(location.search);
 const RENDER = qs.has('render');
 const REDUCED = !RENDER && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Timeline, in seconds.
-const T_SHAKES = [1.5, 2.2, 2.8];
-const T_OPEN = 3.35;
-const T_STRIKE = 9.75;
-const T_PRICE = 10.25; // the voice-over says "cien euros" here
-const T_REPLAY = 14;
-const T_REST = 14; // still frame shown with "reduce motion"
+// Timeline, in seconds. Text cues are the data-in attributes in index.html.
+const T_SHAKES = [0.06];
+const T_OPEN = 0.62;          // the lid pops
+const T_VOUCHER = 0.68;       // the voucher leaves the box...
+const T_VOUCHER_IN = 1.75;    // ...and faces the camera
+const T_NAMES = [2.0, 2.8, 3.6, 4.4]; // "For:" is written: my daughter, my love, my mom... you
+const T_FLY = 5.3;            // smiling faces fly towards the camera
+const T_HALO = 8.1;           // the other photos gather behind the voucher
+const T_CANNON = 8.6;         // confetti with "give it before the 24th"
+const T_REPLAY = 10.5;
+const T_REST = 11; // still frame shown with "reduce motion"
 
 // Album covers printed as instant photos, with the city written on the white border.
+// The first FLY_N, all smiling, fly towards the camera; the others gather behind the voucher.
+const FLY_N = 8;
 const PHOTOS = [
-  ['2026-10-barcelona-dia-de-la-hispanidad', 'Barcelona'],
-  ['2026-08-madrid-urkupina-29', 'Madrid'],
   ['2026-09-paris-carnaval-de-l-outre-mer', 'Paris'],
+  ['2025-10-barcelona-dia-de-la-hispanidad', 'Barcelona'],
+  ['2026-08-madrid-urkupina-29', 'Madrid'],
+  ['2026-05-lausanne', 'Lausanne'],
+  ['2026-08-madrid-urkupina-23', 'Madrid'],
+  ['2026-03-london-saturday', 'London'],
+  ['2026-05-bay-area-ss-cocha-park-photoshoot', 'California'],
+  ['2026-01-ekeko-paris', 'Paris'],
+  ['2026-10-barcelona-dia-de-la-hispanidad', 'Barcelona'],
   ['2026-05-kantuta-photoshoot', 'California'],
   ['2026-07-barcelona-concurso-palera-duo', 'Barcelona'],
-  ['2026-08-madrid-urkupina-23', 'Madrid'],
   ['2026-04-san-simon-la-paz-studio', 'Paris'],
   ['2026-03-london-monday-nicole', 'London'],
   ['2026-07-madrid-urkupina-22', 'Madrid'],
   ['2026-07-paris-carnaval-tropical', 'Paris'],
-  ['2026-05-lausanne', 'Lausanne'],
   ['2026-07-barcelona-miski-tikas', 'Barcelona'],
-  ['2026-09-valencia-urkupina', 'Valencia'],
   ['2026-10-madrid-dia-de-la-hispanidad', 'Madrid'],
   ['2026-05-san-francisco-carnaval', 'San Francisco'],
   ['2026-07-paris-morenada', 'Paris'],
-  ['2026-05-bay-area-ss-cocha-park-photoshoot', 'California'],
   ['2026-02-madrid-sabado', 'Madrid'],
-  ['2026-01-ekeko-paris', 'Paris'],
-  ['2026-09-paris-fete-de-la-banane', 'Paris'],
 ];
 
-const NB = '\u00A0', NNB = '\u202F';
+const NNB = '\u202F';
 const TEXT = {
   es: {
     doc: 'Regala una sesión de fotos · @BoliviaCarnaval',
-    eyebrow: 'Oferta de Navidad · Barcelona',
-    teaser: '¿Qué hay dentro?',
-    title: 'Recuerdos para toda la vida',
-    sub: 'Regala una sesión de fotos de 2 horas con tu traje de danza: para tus amigos, tus hijos… o para ti.',
-    old: `140${NB}€`, new: `100${NB}€`,
-    dates: 'En Barcelona, del 26 de diciembre al 2 de enero',
-    ctaLead: 'Reserva por mensaje privado en Instagram',
-    hint: 'Toca el regalo', replay: 'Abrir otra vez',
+    eyebrow: 'Navidad · Barcelona',
+    teaser: '¿Buscas un regalo diferente?',
+    title: 'Imagina su cara al abrirlo',
+    deadline: 'Regálalo antes del 24 de diciembre',
+    ctaLead: 'Escríbeme por mensaje privado',
+    replay: 'Abrir otra vez',
+    vinfo: 'Bono regalo: una sesión de fotos de 2 horas con tu traje de danza, en Barcelona del 26 de diciembre al 2 de enero.',
+    v: {
+      kicker: 'BONO REGALO', title: 'Una sesión de fotos',
+      line1: '2 horas, con tu traje de danza', line2: 'Barcelona · del 26 de diciembre al 2 de enero',
+      para: 'Para:', de: 'De:', names: ['mi hija', 'mi amor', 'mi mamá', 'ti'],
+    },
   },
   fr: {
     doc: 'Offre une séance photo · @BoliviaCarnaval',
-    eyebrow: 'Offre de Noël · Barcelone',
-    teaser: `Qu’y a-t-il dedans${NNB}?`,
-    title: 'Des souvenirs pour toute la vie',
-    sub: `Offre une séance photo de 2 heures en costume de danse${NNB}: pour tes amis, tes enfants… ou pour toi.`,
-    old: `140${NB}€`, new: `100${NB}€`,
-    dates: 'À Barcelone, du 26 décembre au 2 janvier',
-    ctaLead: 'Réserve en message privé sur Instagram',
-    hint: 'Touche le cadeau', replay: 'Rouvrir',
+    eyebrow: 'Noël · Barcelone',
+    teaser: `Tu cherches un cadeau original${NNB}?`,
+    title: 'Imagine son sourire',
+    deadline: 'Offre-le avant le 24 décembre',
+    ctaLead: 'Écris-moi en message privé',
+    replay: 'Rouvrir',
+    vinfo: 'Bon cadeau : une séance photo de 2 heures dans ton costume de danse, à Barcelone du 26 décembre au 2 janvier.',
+    v: {
+      kicker: 'BON CADEAU', title: 'Une séance photo',
+      line1: '2 heures, dans ton costume de danse', line2: 'Barcelone · du 26 décembre au 2 janvier',
+      para: `Pour${NNB}:`, de: `De${NNB}:`, names: ['ma fille', 'mon amour', 'ma maman', 'toi'],
+    },
   },
   en: {
     doc: 'Give a photo session · @BoliviaCarnaval',
-    eyebrow: 'Christmas offer · Barcelona',
-    teaser: 'What’s inside?',
-    title: 'Memories for a lifetime',
-    sub: 'Give a 2-hour photo session in your dance costume: to your friends, your kids… or yourself.',
-    old: '€140', new: '€100',
-    dates: 'In Barcelona, December 26 to January 2',
-    ctaLead: 'Book by direct message on Instagram',
-    hint: 'Tap the gift', replay: 'Open again',
+    eyebrow: 'Christmas · Barcelona',
+    teaser: 'Looking for a different gift?',
+    title: 'Imagine their face',
+    deadline: 'Give it before December 24',
+    ctaLead: 'Send me a direct message',
+    replay: 'Open again',
+    vinfo: 'Gift voucher: a 2-hour photo session in your dance costume, in Barcelona from December 26 to January 2.',
+    v: {
+      kicker: 'GIFT VOUCHER', title: 'A photo session',
+      line1: '2 hours, in your dance costume', line2: 'Barcelona · December 26 to January 2',
+      para: 'For:', de: 'From:', names: ['my daughter', 'my love', 'my mom', 'you'],
+    },
   },
 };
 
@@ -87,7 +106,6 @@ const clamp01 = x => Math.min(1, Math.max(0, x));
 const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const easeOutCubic = x => 1 - Math.pow(1 - x, 3);
 const easeInOutCubic = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-const easeOutBack = (x, s = 1.70158) => 1 + (s + 1) * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2);
 const lerp = (a, b, k) => a + (b - a) * k;
 function rng(seed) { // mulberry32: same scene on every load and in every video frame
   return () => {
@@ -101,9 +119,7 @@ function mkCanvas(w, h) { const c = document.createElement('canvas'); c.width = 
 
 // ---------- text overlay ----------
 const ui = document.getElementById('ui');
-const hint = document.getElementById('hint');
 const replay = document.getElementById('replay');
-const oldEl = ui.querySelector('.old'), strikeEl = ui.querySelector('.strike'), newEl = ui.querySelector('.new');
 const anims = [...ui.querySelectorAll('.anim')].map(el => ({
   el, tin: +el.dataset.in, tout: el.dataset.out ? +el.dataset.out : Infinity, words: [],
 }));
@@ -129,7 +145,9 @@ function applyLang(l) {
   });
   anims.forEach(a => { a.words = [...a.el.querySelectorAll('.w')]; });
   ui.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l));
+  if (typeof drawVoucher === 'function' && fontsReady) drawVoucher();
 }
+let fontsReady = false;
 applyLang(lang);
 ui.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => {
   applyLang(b.dataset.lang);
@@ -154,21 +172,11 @@ function overlay(t) {
       a.el.style.transform = out ? `translate3d(0, ${-out * 22}px, 0)` : 'none';
       a.el.style.filter = out ? `blur(${out * 10}px)` : 'none';
       a.words.forEach((w, i) => reveal(w, clamp01((t - a.tin - i * 0.09) / 0.75), 28, 10));
-    } else if (a.el.classList.contains('price')) {
-      a.el.style.opacity = 1;
-      reveal(oldEl, clamp01((t - a.tin) / 0.7));
-      strikeEl.style.transform = `rotate(-8deg) scaleX(${easeOutCubic(clamp01((t - T_STRIKE) / 0.35))})`;
-      const p = clamp01((t - T_PRICE) / 0.65);
-      newEl.style.opacity = clamp01(p * 3);
-      newEl.style.transform = `scale(${(0.35 + 0.65 * easeOutBack(p, 2.4)).toFixed(4)})`;
     } else {
-      reveal(a.el, clamp01((t - a.tin) / 0.8));
+      reveal(a.el, clamp01((t - a.tin) / 0.8) * (1 - out));
     }
   }
-  if (!RENDER) {
-    hint.style.opacity = REDUCED ? 0 : smooth(1.0, 1.6, t) * (1 - smooth(T_OPEN - 0.5, T_OPEN, t)) * 0.9;
-    replay.hidden = t < T_REPLAY;
-  }
+  if (!RENDER) replay.hidden = REDUCED || t < T_REPLAY;
 }
 
 // ---------- renderer ----------
@@ -465,12 +473,13 @@ const C = {
     C.w.set([(R() - 0.5) * 16, (R() - 0.5) * 12, (R() - 0.5) * 10], i * 3);
     if (i < CONF_BURST) {
       C.t0[i] = T_OPEN + 0.03 + R() * 0.22;
-      C.p0.set([(R() - 0.5) * 1.6, 1.55, (R() - 0.5) * 1.6], i * 3);
+      C.p0.set([(R() - 0.5) * 1.6, 1.55, (R() - 0.5) * 1.0], i * 3);
       const th = R() * Math.PI * 2, ph = R() * 0.75, sp = 7 + R() * 7;
-      C.v0.set([Math.sin(ph) * Math.cos(th) * sp, Math.cos(ph) * sp, Math.sin(ph) * Math.sin(th) * sp], i * 3);
+      // Kept behind the voucher, so its text stays readable.
+      C.v0.set([Math.sin(ph) * Math.cos(th) * sp, Math.cos(ph) * sp, Math.sin(ph) * Math.sin(th) * sp * 0.2], i * 3);
     } else {
-      // Two cannons from the bottom corners of the frame when the price appears; origins are set in resize().
-      C.t0[i] = T_PRICE + 0.02 + R() * 0.18;
+      // Two cannons from the bottom corners of the frame with the closing text; origins are set in resize().
+      C.t0[i] = T_CANNON + 0.02 + R() * 0.18;
       const s = i % 2 ? 1 : -1;
       C.v0.set([-s * (4 + R() * 5), 8 + R() * 6, (R() - 0.5) * 3], i * 3);
       C.p0.set([s, (R() - 0.5) * 0.6, (R() - 0.5) * 0.8], i * 3); // side and jitter, made absolute in resize()
@@ -496,7 +505,7 @@ function updateConfetti(t) {
     }
     const sw = C.sway[i3] * (1 - e);
     x += sw * Math.sin(C.sway[i3 + 1] * tau + C.sway[i3 + 2]);
-    z += sw * Math.cos(C.sway[i3 + 1] * tau * 0.8 + C.sway[i3 + 2]);
+    z += 0.3 * sw * Math.cos(C.sway[i3 + 1] * tau * 0.8 + C.sway[i3 + 2]);
     if (y < -6) { confetti.setMatrixAt(i, ZERO); continue; }
     _e.set(C.r0[i3] + C.w[i3] * tau, C.r0[i3 + 1] + C.w[i3 + 1] * tau, C.r0[i3 + 2] + C.w[i3 + 2] * tau);
     const grow = Math.min(1, tau * 8);
@@ -506,10 +515,168 @@ function updateConfetti(t) {
   confetti.instanceMatrix.needsUpdate = true;
 }
 
-// ---------- the photos: instant prints that fly out and circle above the box ----------
-const N = PHOTOS.length;
-const RING_R = 2.75;
-const CARD_S = 1.12;
+
+// ---------- the gift voucher ----------
+const V_W = 3.2, V_H = 1.9;           // world units
+const VT_W = 2048, VT_H = 1216;       // texture pixels (640 per unit)
+const VPOS = new THREE.Vector3(0, 3.35, 1.9); // in front of the beam of light
+const INK_W = 1400, INK_H = 240;
+const [vCanvas, vg] = mkCanvas(VT_W, VT_H);
+const vTex = canvasTex(vCanvas);
+const [inkCanvas, ink] = mkCanvas(INK_W, INK_H);
+const inkTex = canvasTex(inkCanvas);
+const VX = 390, VR = 1925, PARA_Y = 880, DE_Y = 1030;
+
+function fitFont(g, text, weight, size, family, maxW) {
+  let s = size;
+  do { g.font = `${weight} ${s}px ${family}`; s -= 4; } while (g.measureText(text).width > maxW && s > 12);
+}
+function foil(g, x0, y0, x1, y1) {
+  const gr = g.createLinearGradient(x0, y0, x1, y1);
+  gr.addColorStop(0, '#a67c1a'); gr.addColorStop(0.35, '#f2d27a'); gr.addColorStop(0.6, '#c9971f'); gr.addColorStop(1, '#f5dc8c');
+  return gr;
+}
+
+const voucher = new THREE.Group();
+voucher.visible = false;
+scene.add(voucher);
+const vFront = new THREE.MeshPhysicalMaterial({
+  map: vTex, emissive: 0xffffff, emissiveMap: vTex, emissiveIntensity: 0.14,
+  roughness: 0.7, clearcoat: 0.08, clearcoatRoughness: 0.5, envMapIntensity: 0.5, // matte paper: no glare on the text
+});
+const vBack = new THREE.MeshPhysicalMaterial({ map: wrapTex, roughness: 0.8, sheen: 0.3, sheenRoughness: 0.6 });
+voucher.add(new THREE.Mesh(new RoundedBoxGeometry(V_W, V_H, 0.03, 2, 0.012), [ribbonMat, ribbonMat, ribbonMat, ribbonMat, vFront, vBack]));
+const inkPlane = new THREE.Mesh(
+  new THREE.PlaneGeometry(INK_W / VT_W * V_W, INK_H / VT_H * V_H),
+  new THREE.MeshBasicMaterial({ map: inkTex, transparent: true, depthWrite: false }),
+);
+voucher.add(inkPlane);
+const glintMat = new THREE.ShaderMaterial({
+  uniforms: { uS: { value: -1 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `
+    uniform float uS; varying vec2 vUv;
+    void main(){ float d = vUv.x * 0.8 + vUv.y * 0.35 - uS; gl_FragColor = vec4(vec3(1.0, 0.9, 0.7) * exp(-d * d * 220.0) * 0.2, 1.0); }`,
+  transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+});
+const glint = new THREE.Mesh(new THREE.PlaneGeometry(V_W, V_H), glintMat);
+glint.position.z = 0.022;
+voucher.add(glint);
+
+function drawVoucher() {
+  const T = TEXT[lang].v, g = vg, W = VT_W, H = VT_H;
+  g.save();
+  g.fillStyle = '#f8f1e3'; g.fillRect(0, 0, W, H);
+  const R = rng(77);
+  for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(120,95,60,${R() * 0.05})`; g.fillRect(R() * W, R() * H, 2, 2); }
+  // Woven aguayo band down the left side.
+  g.save(); g.translate(300, 0); g.rotate(Math.PI / 2);
+  g.drawImage(wrapTex.image, 0, 380, 1024, 253, 0, 0, H, 300);
+  g.restore();
+  g.fillStyle = foil(g, 300, 0, 312, H); g.fillRect(300, 0, 10, H);
+  // Gold double border.
+  g.strokeStyle = foil(g, 0, 0, W, H);
+  g.lineWidth = 10; g.strokeRect(22, 22, W - 44, H - 44);
+  g.lineWidth = 3; g.strokeRect(44, 44, W - 88, H - 88);
+  // Seal.
+  const sx = VR - 95, sy = 205;
+  g.fillStyle = '#b3261e'; g.beginPath(); g.arc(sx, sy, 92, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = foil(g, sx - 90, sy - 90, sx + 90, sy + 90); g.lineWidth = 8; g.beginPath(); g.arc(sx, sy, 76, 0, Math.PI * 2); g.stroke();
+  g.fillStyle = '#f8e3a8'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = '800 64px Fraunces, Georgia, serif'; g.fillText('2026', sx, sy + 4);
+  // Texts.
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  g.fillStyle = '#a3262a'; g.font = '700 60px Inter, sans-serif';
+  if ('letterSpacing' in g) g.letterSpacing = '12px';
+  g.fillText(T.kicker, VX, 230);
+  if ('letterSpacing' in g) g.letterSpacing = '0px';
+  g.fillStyle = '#2a1b14'; fitFont(g, T.title, 800, 158, 'Fraunces, Georgia, serif', VR - VX - 230);
+  g.fillText(T.title, VX, 420);
+  g.fillStyle = foil(g, VX, 0, VX + 320, 0); g.fillRect(VX, 470, 320, 8);
+  g.fillStyle = '#4a3a2e'; fitFont(g, T.line1, 600, 70, 'Inter, sans-serif', VR - VX); g.fillText(T.line1, VX, 590);
+  fitFont(g, T.line2, 500, 60, 'Inter, sans-serif', VR - VX); g.fillText(T.line2, VX, 690);
+  g.fillStyle = '#2a1b14'; g.font = '600 64px Inter, sans-serif';
+  const lineFrom = l => VX + g.measureText(l).width + 26;
+  const pEnd = lineFrom(T.para), dEnd = lineFrom(T.de);
+  g.fillText(T.para, VX, PARA_Y); g.fillText(T.de, VX, DE_Y);
+  g.strokeStyle = '#8f7a63'; g.lineWidth = 4; g.setLineDash([4, 14]); g.lineCap = 'round';
+  [[pEnd, PARA_Y], [dEnd, DE_Y]].forEach(([x, y]) => { g.beginPath(); g.moveTo(x, y + 14); g.lineTo(VR, y + 14); g.stroke(); });
+  g.setLineDash([]);
+  g.fillStyle = '#7d6c5b'; g.font = '600 66px Caveat, cursive'; g.textAlign = 'right';
+  g.fillText('@boliviacarnaval', VR, H - 78);
+  g.restore();
+  vTex.needsUpdate = true;
+  // The handwriting sits on the "For:" line.
+  const cx = pEnd + INK_W / 2 - 10, cy = PARA_Y - 180 + INK_H / 2;
+  inkPlane.position.set((cx / VT_W - 0.5) * V_W, (0.5 - cy / VT_H) * V_H, 0.02);
+  inkState = '';
+}
+
+let inkState = '';
+function drawInk(t) {
+  const names = TEXT[lang].v.names;
+  let k = -1;
+  T_NAMES.forEach((tn, i) => { if (t >= tn) k = i; });
+  const last = k === T_NAMES.length - 1;
+  const p = k < 0 ? 0 : clamp01((t - T_NAMES[k]) / 0.5);
+  const fade = k < 0 || last ? 1 : 1 - smooth(T_NAMES[k + 1] - 0.2, T_NAMES[k + 1] - 0.03, t);
+  const heart = last ? clamp01((t - T_NAMES[k] - 0.55) / 0.35) : 0;
+  const key = `${lang}|${k}|${p.toFixed(3)}|${fade.toFixed(2)}|${heart.toFixed(2)}`;
+  if (key === inkState) return;
+  inkState = key;
+  ink.clearRect(0, 0, INK_W, INK_H);
+  if (k >= 0) {
+    ink.save();
+    ink.globalAlpha = fade;
+    ink.font = '600 150px Caveat, cursive';
+    const w = ink.measureText(names[k]).width;
+    ink.beginPath(); ink.rect(0, 0, 20 + (w + 10) * p, INK_H); ink.clip();
+    ink.fillStyle = last ? '#c62828' : '#1d3f8a';
+    ink.fillText(names[k], 20, 175);
+    ink.restore();
+    if (heart > 0) { // a small heart drawn after "you"
+      const x = 20 + w + 70, y = 120, s = 34 * easeOutCubic(heart);
+      ink.fillStyle = '#c62828';
+      ink.beginPath();
+      ink.moveTo(x, y + s * 1.1);
+      ink.bezierCurveTo(x - s * 2.2, y - s * 0.2, x - s * 0.9, y - s * 1.7, x, y - s * 0.6);
+      ink.bezierCurveTo(x + s * 0.9, y - s * 1.7, x + s * 2.2, y - s * 0.2, x, y + s * 1.1);
+      ink.fill();
+    }
+  }
+  inkTex.needsUpdate = true;
+}
+
+const _vq0 = new THREE.Quaternion().setFromEuler(new THREE.Euler(-1.35, 0.3, 0.5));
+const _wob = new THREE.Quaternion(), _we = new THREE.Euler();
+const GLINTS = [T_VOUCHER_IN - 0.05, 4.85, 9.4];
+function updateVoucher(t) {
+  const tau = t - T_VOUCHER;
+  if (tau < 0) { voucher.visible = false; return; }
+  voucher.visible = true;
+  const u = clamp01(tau / (T_VOUCHER_IN - T_VOUCHER)), e = easeOutCubic(u);
+  _t.copy(VPOS); _t.y += 0.045 * Math.sin(t * 1.3);
+  _we.set(0.035 * Math.sin(t * 0.9), 0.05 * Math.sin(t * 0.7 + 1), 0.018 * Math.sin(t * 1.1));
+  _wob.setFromEuler(_we);
+  if (u < 1) {
+    _a.set(0, 1.0, 0); _b.set(0, 5.4, 0.1); _c.set(0, 4.4, 1.3);
+    bezier(voucher.position, _a, _b, _c, _t, e);
+    _qS.slerpQuaternions(_vq0, camera.quaternion, smooth(0, 1, u));
+    voucher.quaternion.copy(_qS).multiply(_q.setFromAxisAngle(_Y, (1 - e) * (1 - e) * 4 * Math.PI));
+    voucher.scale.setScalar(0.32 + 0.68 * easeOutCubic(clamp01(tau / 0.75)));
+  } else {
+    voucher.position.copy(_t);
+    voucher.quaternion.copy(camera.quaternion).multiply(_wob);
+    voucher.scale.setScalar(1);
+  }
+  let s = -1;
+  for (const g of GLINTS) if (t > g && t < g + 0.8) s = lerp(-0.3, 1.5, (t - g) / 0.8);
+  glintMat.uniforms.uS.value = s;
+  drawInk(t);
+}
+
+// ---------- the photos: instant prints ----------
+const N = PHOTOS.length, HALO_N = N - FLY_N;
 const cardGeo = new THREE.BoxGeometry(1, 1.211, 0.014);
 const edgeMat = new THREE.MeshStandardMaterial({ color: 0xf3ede2, roughness: 0.8 });
 function cardBack() {
@@ -550,20 +717,12 @@ const cards = PHOTOS.map((_, i) => {
   const mesh = new THREE.Mesh(cardGeo, [edgeMat, edgeMat, edgeMat, edgeMat, front, backMat]);
   mesh.visible = false;
   scene.add(mesh);
-  const a0 = (i / N) * Math.PI * 2;
-  return {
-    mesh, front, a0,
-    tL: T_OPEN + 0.18 + i * 0.07,
-    y: 2.85 + 0.38 * Math.sin(3 * a0),
-    roll: (R() - 0.5) * 0.24,
-    qStart: new THREE.Quaternion().setFromEuler(new THREE.Euler(R() * 6.28, R() * 6.28, R() * 6.28)),
-    spins: (1 + Math.floor(R() * 2)) * (R() < 0.5 ? -1 : 1),
-    up: 4.6 + R() * 1.4, side: (R() - 0.5) * 1.2,
-  };
+  return { mesh, front, roll: (R() - 0.5) * 0.3, side: i % 2 ? 1 : -1, vy: R() - 0.5 };
 });
 
-const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _d = new THREE.Vector3(), _t = new THREE.Vector3();
-const _qT = new THREE.Quaternion(), _qS = new THREE.Quaternion(), _eT = new THREE.Euler(0, 0, 0, 'YXZ'), _Y = new THREE.Vector3(0, 1, 0);
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _t = new THREE.Vector3();
+const _qS = new THREE.Quaternion(), _Y = new THREE.Vector3(0, 1, 0), _Z = new THREE.Vector3(0, 0, 1);
+const _fwd = new THREE.Vector3(), _right = new THREE.Vector3(), _up = new THREE.Vector3();
 function bezier(out, p0, p1, p2, p3, u) {
   const v = 1 - u;
   return out.set(0, 0, 0)
@@ -571,39 +730,49 @@ function bezier(out, p0, p1, p2, p3, u) {
     .addScaledVector(p2, 3 * v * u * u).addScaledVector(p3, u * u * u);
 }
 function updateCards(t, spin) {
+  camera.getWorldDirection(_fwd);
+  _right.crossVectors(_fwd, THREE.Object3D.DEFAULT_UP).normalize();
+  _up.crossVectors(_right, _fwd);
   for (let i = 0; i < N; i++) {
     const cd = cards[i], m = cd.mesh;
-    const tau = t - cd.tL;
-    if (tau < 0) { m.visible = false; continue; }
-    m.visible = true;
-    const a = cd.a0 + spin;
-    const y = cd.y + 0.06 * Math.sin(t * 1.3 + i);
-    _t.set(Math.sin(a) * RING_R, y, Math.cos(a) * RING_R); // where the print ends up on the ring
-    _eT.set(-camEl * 0.8, camAz + 0.4 * Math.sin(a - camAz), cd.roll);
-    _qT.setFromEuler(_eT);
-    const u = easeOutCubic(clamp01(tau / 1.6));
-    if (u < 1) {
-      _a.set(0, 1.2, 0);
-      _b.set(Math.sin(a) * 0.5 + cd.side, cd.up, Math.cos(a) * 0.5);
-      _c.set(Math.sin(a) * (RING_R + 1.5), y + 1.0, Math.cos(a) * (RING_R + 1.5));
-      bezier(m.position, _a, _b, _c, _t, u);
-      _qS.slerpQuaternions(cd.qStart, _qT, smooth(0, 1, u));
-      m.quaternion.copy(_qS).multiply(_q.setFromAxisAngle(_Y, (1 - u) * (1 - u) * cd.spins * Math.PI * 2));
-      m.scale.setScalar(CARD_S * (0.25 + 0.75 * easeOutCubic(clamp01(tau / 0.7))));
+    if (i < FLY_N) {
+      // One after the other, a smiling face comes from behind the voucher and passes by the camera.
+      const tau = t - (T_FLY + i * 0.34), dur = 1.35;
+      if (tau < 0 || tau > dur) { m.visible = false; continue; }
+      m.visible = true;
+      const u = Math.pow(tau / dur, 1.35);
+      _a.copy(VPOS).add(_t.set(0, 0, -0.7));
+      _b.copy(VPOS).add(_t.set(cd.side * 1.7, cd.vy * 1.0, 0.25));
+      _c.copy(camera.position).addScaledVector(_fwd, 0.9).addScaledVector(_right, cd.side * 0.62).addScaledVector(_up, cd.vy * 0.3);
+      bezier(m.position, _a, _b, _b.clone().lerp(_c, 0.55), _c, u);
+      m.quaternion.copy(camera.quaternion).multiply(_q.setFromAxisAngle(_Z, cd.roll + cd.side * 0.3 * (1 - u)));
+      m.scale.setScalar(0.7 + 0.5 * Math.min(1, tau / 0.4));
     } else {
-      m.position.copy(_t);
-      m.quaternion.copy(_qT);
-      m.scale.setScalar(CARD_S);
+      // The others gather in a slowly turning wreath behind the voucher.
+      const j = i - FLY_N, tH = T_HALO + j * 0.05;
+      const tau = t - tH;
+      if (tau < 0) { m.visible = false; continue; }
+      m.visible = true;
+      const a = (j / HALO_N) * Math.PI * 2 + spin;
+      const u = easeOutCubic(clamp01(tau / 1.0));
+      _a.copy(VPOS).add(_t.set(0, 0, -0.8));
+      _b.copy(VPOS).add(_t.set(Math.cos(a) * 2.15, Math.sin(a) * 1.55, -0.35 - 0.1 * Math.sin(a * 2)));
+      m.position.lerpVectors(_a, _b, u);
+      m.quaternion.copy(camera.quaternion).multiply(_q.setFromAxisAngle(_Z, cd.roll + 0.12 * Math.sin(a)));
+      m.scale.setScalar(0.92 * (0.2 + 0.8 * u));
     }
   }
 }
 
-// Load the photos (and the handwriting font) into the prints.
+// Load the photos and the fonts, then draw the prints and the voucher.
 const ready = (async () => {
   await Promise.race([
-    Promise.all([document.fonts.load('600 52px Caveat'), document.fonts.load('800 40px Fraunces'), document.fonts.load('600 16px Inter')]),
+    Promise.all([document.fonts.load('600 52px Caveat'), document.fonts.load('800 40px Fraunces'),
+      document.fonts.load('600 16px Inter'), document.fonts.load('700 16px Inter'), document.fonts.load('500 16px Inter')]),
     new Promise(r => setTimeout(r, 4000)),
   ]);
+  fontsReady = true;
+  drawVoucher();
   backMat.map = cardBack(); backMat.needsUpdate = true;
   await Promise.all(PHOTOS.map(async ([id, city], i) => {
     const img = new Image();
@@ -612,33 +781,44 @@ const ready = (async () => {
     try { await img.decode(); } catch { ok = false; }
     const tex = polaroid(ok ? img : null, city, i);
     const f = cards[i].front;
-    f.map = tex; f.emissiveMap = tex; f.emissiveIntensity = 0.1; f.needsUpdate = true;
+    f.map = tex; f.emissiveMap = tex; f.emissiveIntensity = 0.12; f.needsUpdate = true;
   }));
 })();
 
-// ---------- camera: frame the gift, then the ring of photos, in the free part of the screen ----------
-let portrait = true, camAz = 0, camEl = 0.3;
-let freeAfter = [0.0, 1.0, 0.26, 0.55]; // portrait: space left between the title and the text below, measured in resize()
-const _fwd = new THREE.Vector3(), _right = new THREE.Vector3(), _up = new THREE.Vector3(), _dir = new THREE.Vector3(), _ctr = new THREE.Vector3();
+// ---------- camera: the gift, then the voucher, then the voucher among the photos ----------
+let portrait = true;
+let freeAfter = [0.0, 1.0, 0.26, 0.6]; // portrait: space between the title and the text below, measured in resize()
+const _dir = new THREE.Vector3(), _ctr = new THREE.Vector3(), _c2 = new THREE.Vector3();
+function keys() {
+  const P = portrait;
+  const RA = P ? [0.04, 0.96, 0.26, 0.9] : [0.46, 0.98, 0.1, 0.92];
+  const RV = P ? [0.0, 1.0, 0.1, 0.95] : [0.44, 0.98, 0.1, 0.92];
+  const RF = P ? freeAfter : [0.45, 0.98, 0.06, 0.94];
+  return [
+    { t: 0, c: [0, 1.0, 0], W: 3.4, H: 2.9, az: -0.5, el: 0.3, reg: RA },
+    { t: 0.85, c: [0, 1.35, 0], W: 3.7, H: 3.3, az: -0.36, el: 0.25, reg: RA },
+    { t: 1.9, c: [VPOS.x, VPOS.y, VPOS.z], W: 3.45, H: 2.25, az: 0, el: 0.04, reg: RV },
+    { t: 5.0, c: [VPOS.x, VPOS.y, VPOS.z], W: 3.62, H: 2.35, az: 0.03, el: 0.05, reg: RV },
+    { t: 8.4, c: [VPOS.x, VPOS.y - 0.1, VPOS.z], W: 4.4, H: 4.3, az: 0, el: 0.08, reg: RF },
+  ];
+}
 function frameCamera(t, azOffset = 0) {
-  // Free region of the screen (fractions: left, right, top, bottom), before and after the opening.
-  const RA = portrait ? [0.06, 0.94, 0.24, 0.8] : [0.46, 0.98, 0.1, 0.92];
-  const RB = portrait ? freeAfter : [0.47, 0.97, 0.06, 0.94];
-  const w = easeInOutCubic(clamp01((t - T_OPEN - 0.1) / 2.6));
-  const reg = RA.map((v, i) => lerp(v, RB[i], w));
-  _ctr.set(0, lerp(1.05, portrait ? 2.5 : 2.0, w), 0);
-  const W = lerp(3.9, portrait ? 5.9 : 7.4, w), H = lerp(3.1, portrait ? 3.9 : 5.4, w);
-  const el = lerp(0.3, 0.22, w);
-  let az = lerp(-0.62 + 0.35 * smooth(0, T_OPEN, t), 0.05, w);
-  az += w * 0.22 * Math.sin((t - T_OPEN - 2.7) * 0.22) + azOffset;
+  const K = keys();
+  let k = K.length - 1, w = 0;
+  for (let i = 0; i < K.length - 1; i++) if (t < K[i + 1].t) { k = i; w = easeInOutCubic(clamp01((t - K[i].t) / (K[i + 1].t - K[i].t))); break; }
+  const A = K[k], B = K[Math.min(k + 1, K.length - 1)];
+  const reg = A.reg.map((v, i) => lerp(v, B.reg[i], w));
+  _ctr.fromArray(A.c).lerp(_c2.fromArray(B.c), w);
+  const W = lerp(A.W, B.W, w), H = lerp(A.H, B.H, w), el = lerp(A.el, B.el, w);
+  const tail = Math.max(0, t - K[K.length - 1].t);
+  const az = lerp(A.az, B.az, w) + 0.08 * Math.sin(tail * 0.35) + azOffset;
 
   const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2), tanH = tanV * camera.aspect;
   const regW = reg[1] - reg[0], regH = reg[3] - reg[2];
   let d = Math.max(H / 2 / (tanV * regH), W / 2 / (tanH * regW));
-  d *= 1 + 0.35 * (1 - easeOutCubic(clamp01(t / 2.4))); // slow push-in at the start
-  d *= 1 - 0.04 * smooth(T_OPEN + 3, 16, t);
+  d *= 1 + 0.25 * (1 - easeOutCubic(clamp01(t / 0.9))); // quick push-in at the start
+  d *= 1 - 0.035 * smooth(0, 4, tail);
 
-  camAz = az; camEl = el;
   _dir.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
   _fwd.copy(_dir).negate();
   _right.crossVectors(_fwd, THREE.Object3D.DEFAULT_UP).normalize();
@@ -647,12 +827,10 @@ function frameCamera(t, azOffset = 0) {
   const nx = reg[0] + reg[1] - 1, ny = 1 - (reg[2] + reg[3]);
   camera.position.copy(_ctr).addScaledVector(_dir, d)
     .addScaledVector(_right, -nx * tanH * d).addScaledVector(_up, -ny * tanV * d);
-  // A short jolt when the lid pops.
-  const j = Math.exp(-Math.max(0, t - T_OPEN) * 6) * (t > T_OPEN ? 0.09 : 0);
+  const j = Math.exp(-Math.max(0, t - T_OPEN) * 6) * (t > T_OPEN ? 0.08 : 0); // jolt when the lid pops
   camera.position.x += j * Math.sin(t * 61); camera.position.y += j * Math.sin(t * 47 + 1);
   camera.lookAt(_a.copy(camera.position).add(_fwd));
   camera.updateMatrixWorld();
-  return d;
 }
 
 function resize() {
@@ -665,14 +843,13 @@ function resize() {
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   portrait = w / h < 1.25;
-  // The photos go in the gap between the title and the text below (slight overlap allowed).
   const top = ui.querySelector('.top').getBoundingClientRect().bottom / h;
   const bottom = ui.querySelector('.bottom').getBoundingClientRect().top / h;
-  if (bottom > top) freeAfter = [0.0, 1.0, top - 0.01, bottom + 0.025];
+  if (bottom > top) freeAfter = [0.0, 1.0, top - 0.01, bottom + 0.02];
   bgMat.uniforms.uAspect.value = w / h;
   sparkles.material.uniforms.uScale.value = (h * pr) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
-  // Confetti cannons sit just outside the bottom corners of the frame at the moment the price appears.
-  frameCamera(T_PRICE);
+  // Confetti cannons sit just outside the bottom corners of the frame.
+  frameCamera(T_CANNON);
   const ray = new THREE.Ray(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -1);
   [-1.08, 1.08].forEach((nx, k) => {
     _a.set(nx, -1.0, 0.5).unproject(camera);
@@ -683,22 +860,22 @@ function resize() {
 
 // ---------- one frame of the timeline ----------
 let spinOffset = 0;
-const _proj = new THREE.Vector3();
+const _proj = new THREE.Vector3(), _gift = new THREE.Vector3(0, 1.4, 0);
 function frame(t) {
   overlay(t);
 
-  // Shakes, squash before the pop, spring after it.
+  // A shake, a squash, the pop.
   let rz = 0, rx = 0, hop = 0, lift = 0;
-  T_SHAKES.forEach((ts, k) => {
+  T_SHAKES.forEach(ts => {
     const tau = t - ts;
     if (tau < 0 || tau > 0.5) return;
-    const env = Math.sin(Math.PI * tau / 0.5), amp = 0.045 + k * 0.03;
-    rz += amp * Math.sin(tau * 40) * env;
-    rx += amp * 0.6 * Math.sin(tau * 33 + 1) * env;
-    hop += tau < 0.22 ? (0.06 + 0.05 * k) * Math.sin(Math.PI * tau / 0.22) : 0;
-    lift += (0.04 + 0.04 * k) * env;
+    const env = Math.sin(Math.PI * tau / 0.5);
+    rz += 0.07 * Math.sin(tau * 40) * env;
+    rx += 0.04 * Math.sin(tau * 33 + 1) * env;
+    hop += tau < 0.22 ? 0.1 * Math.sin(Math.PI * tau / 0.22) : 0;
+    lift += 0.08 * env;
   });
-  const squash = smooth(T_OPEN - 0.4, T_OPEN - 0.05, t) * (t < T_OPEN ? 1 : 0);
+  const squash = smooth(T_OPEN - 0.3, T_OPEN - 0.03, t) * (t < T_OPEN ? 1 : 0);
   const tau = t - T_OPEN;
   const spring = tau > 0 ? Math.exp(-tau * 5) * Math.sin(tau * 22) : 0;
   const sy = 1 - 0.1 * squash + 0.08 * spring, sxz = 1 + 0.05 * squash - 0.04 * spring;
@@ -720,23 +897,23 @@ function frame(t) {
   // Light inside the box.
   const open = smooth(0, 0.25, tau);
   const flash = tau > 0 ? Math.exp(-tau * 2.6) : 0;
-  const glowI = 1.6 + 18 * lift * (tau < 0 ? 1 : 0) + open * (0.4 + 3.5 * flash + 0.15 * Math.sin(t * 3));
-  glowMat.color.copy(GLOW).multiplyScalar(glowI);
-  inner.intensity = open * (2.5 + 7 * flash);
+  glowMat.color.copy(GLOW).multiplyScalar(1.6 + 18 * lift * (tau < 0 ? 1 : 0) + open * (0.4 + 3.5 * flash + 0.15 * Math.sin(t * 3)));
+  const calm = 1 - 0.65 * smooth(T_VOUCHER_IN - 0.3, T_VOUCHER_IN + 0.6, t); // softer once the voucher is out
+  inner.intensity = open * (2.5 + 7 * flash) * calm;
   beam.visible = tau > 0;
-  beamMat.uniforms.uI.value = open * (0.28 + 0.9 * flash);
+  beamMat.uniforms.uI.value = open * (0.28 + 0.9 * flash) * calm;
   beamMat.uniforms.uTime.value = t;
   poolMat.opacity = open * (0.22 + 0.3 * flash);
   bloom.strength = 0.45 + 0.55 * flash;
   sparkles.material.uniforms.uTime.value = t;
   sparkles.material.uniforms.uRise.value = smooth(0.2, 1.5, tau);
 
-  const spin = Math.max(0, tau) * 0.2 + spinOffset;
-  frameCamera(t, spinOffset * 0.15);
-  updateCards(t, spin);
+  frameCamera(t, spinOffset * 0.12);
+  updateVoucher(t);
+  updateCards(t, Math.max(0, t - T_HALO) * 0.16 + spinOffset);
   updateConfetti(t);
 
-  _proj.set(0, 1.4, 0).project(camera);
+  _proj.copy(_gift).lerp(VPOS, smooth(T_OPEN, T_VOUCHER_IN, t)).project(camera);
   bgMat.uniforms.uCenter.value.set(_proj.x * 0.5 + 0.5, _proj.y * 0.5 + 0.5);
   bgMat.uniforms.uGlow.value = open * (0.45 + 0.3 * flash);
 
@@ -757,19 +934,16 @@ if (RENDER) {
   frame(clock);
   ready.then(() => document.fonts.ready).then(() => { resize(); if (REDUCED) frame(T_REST); });
 
-  // Drag to turn the ring of photos; a tap before the opening opens the gift.
-  let dragging = false, lastX = 0, moved = 0, vel = 0;
-  canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; moved = 0; vel = 0; canvas.setPointerCapture(e.pointerId); });
+  // Drag to turn the scene a little and spin the wreath of photos.
+  let dragging = false, lastX = 0, vel = 0;
+  canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; vel = 0; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', e => {
     if (!dragging) return;
-    const dx = e.clientX - lastX; lastX = e.clientX; moved += Math.abs(dx);
+    const dx = e.clientX - lastX; lastX = e.clientX;
     vel = dx / innerWidth * 4;
     spinOffset += vel;
   });
-  const end = () => {
-    if (dragging && moved < 6 && clock < T_OPEN - 0.4) clock = T_OPEN - 0.4;
-    dragging = false;
-  };
+  const end = () => { dragging = false; };
   canvas.addEventListener('pointerup', end);
   canvas.addEventListener('pointercancel', end);
   replay.addEventListener('click', () => { clock = 0; spinOffset = 0; });

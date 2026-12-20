@@ -52,14 +52,14 @@ The home page header is a 3D tunnel of album photos (`css/hero3d.css`, `js/hero3
 It uses small thumbnails from `img/hero/` (320×240): when you add an album, add its thumbnail there too.
 Each photo links to its album. The animation stops when the header is off screen and respects "reduce motion".
 
-## Christmas offer page (`regalo/`)
-**https://vincentdesmares.github.io/boliviacarnaval/regalo/**: a gift wrapped in an aguayo opens and the year's photos fly out of it (Three.js, loaded from jsDelivr).
-- Texts are in the `TEXT` block at the top of `regalo/regalo.js` (Spanish, French, English). The language follows the browser; `?lang=fr` forces it.
-- The photos are album covers listed in `PHOTOS` in the same file, with the city written on each print.
+## Christmas gift voucher page (`regalo/`)
+**https://vincentdesmares.github.io/boliviacarnaval/regalo/**: a gift wrapped in an aguayo opens and a gift voucher for a photo session flies out;
+"For:" is written by hand, smiling dancers fly by, and the other photos gather around the voucher (Three.js, loaded from jsDelivr).
+- Texts are in the `TEXT` block at the top of `regalo/regalo.js` (Spanish, French and English), the voucher's texts included. The language follows the browser; `?lang=fr` forces it.
+- The photos are album covers listed in `PHOTOS` in the same file, with the city written on each print. The first eight fly towards the camera, so they should be smiling faces.
 - `regalo/og.jpg` is the preview shown when the link is shared.
 - To record the animation as a video for Instagram, TikTok or WhatsApp, see the top of `regalo/record-video.js`
   (needs Node, Playwright and ffmpeg): `node regalo/record-video.js es 9x16` gives `regalo-es-9x16.mp4`.
-- The videos' sound is `regalo/audio/soundtrack-es.m4a` and `soundtrack-fr.m4a` (22.5 s), made with ElevenLabs:
-  a voice-over (voices Kate in Spanish and Adina in French), a Christmas and Andean instrumental, and sound effects.
-  It follows the timeline in `regalo.js` (the price appears at 10.25 s, when the voice says "cien euros"):
-  if you change a text or a timing, the voice-over has to be made again.
+- The videos' sound is `regalo/audio/soundtrack.m4a` (12.5 s, the same in every language): a Christmas and Andean instrumental
+  and sound effects made with ElevenLabs, timed to the animation (the pen sounds play when "For:" is written).
+- The home page links to the page until January 2, 2027 (`data-until` on `#promo` in `index.html`).

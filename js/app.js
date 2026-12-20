@@ -7,8 +7,8 @@
     'hero.lead': 'I travel to capture Bolivian dances, whatever the group. Dancers always get their photos for free.',
     'hero.cta': 'Find your album',
     'hero.hint': 'Scroll to speed up',
-    'promo.text': 'Christmas offer: a 2-hour photo session in Barcelona for €100',
-    'promo.cta': 'See the offer →',
+    'promo.text': 'Christmas gift: a voucher for a photo session in Barcelona',
+    'promo.cta': 'See the voucher →',
     'stats.albums': 'albums', 'stats.photos': 'photos', 'stats.countries': 'countries',
     'albums.title': 'Albums',
     'albums.sub': 'Tap an album to see and download the photos on Google Photos.',
@@ -59,7 +59,7 @@
   document.querySelectorAll('[data-i18n]').forEach(el => { ES[el.dataset.i18n] = el.textContent; });
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { ES[el.dataset.i18nPlaceholder] = el.placeholder; });
 
-  // Christmas offer link (regalo/): removed once the offer is over.
+  // Christmas gift voucher link (regalo/): removed once the sessions are over.
   const promo = document.getElementById('promo');
   if (promo && new Date() > new Date(promo.dataset.until)) promo.remove();
 

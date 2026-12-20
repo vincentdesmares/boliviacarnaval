@@ -6,19 +6,19 @@
 //   node regalo/record-video.js fr 4x5   → regalo-fr-4x5.mp4  (Instagram / Facebook feed)
 //
 // Formats: 9x16 (1080×1920), 4x5 (1080×1350), 1x1 (1080×1080), 16x9 (1920×1080).
-// The soundtrack in regalo/audio/soundtrack-<lang>.m4a (voice-over, music, sound effects) is added when it exists.
+// The soundtrack regalo/audio/soundtrack-<lang>.m4a, or else regalo/audio/soundtrack.m4a, is added when it exists.
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-const [lang = 'es', format = '9x16', seconds = '22.5'] = process.argv.slice(2);
+const [lang = 'es', format = '9x16', seconds = '12.5'] = process.argv.slice(2);
 const SIZES = { '9x16': [540, 960], '4x5': [540, 675], '1x1': [540, 540], '16x9': [960, 540] };
 const [w, h] = SIZES[format] || SIZES['9x16'];
 const FPS = 30;
 const out = `regalo-${lang}-${format}.mp4`;
-const soundtrack = path.join(__dirname, 'audio', `soundtrack-${lang}.m4a`);
-const audioArgs = fs.existsSync(soundtrack) ? ['-i', soundtrack, '-map', '0:v', '-map', '1:a', '-c:a', 'copy', '-shortest'] : [];
+const soundtrack = [`soundtrack-${lang}.m4a`, 'soundtrack.m4a'].map(f => path.join(__dirname, 'audio', f)).find(f => fs.existsSync(f));
+const audioArgs = soundtrack ? ['-i', soundtrack, '-map', '0:v', '-map', '1:a', '-c:a', 'copy', '-shortest'] : [];
 
 (async () => {
   const proxy = process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } : undefined;
