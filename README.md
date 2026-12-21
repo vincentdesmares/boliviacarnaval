@@ -65,8 +65,9 @@ Each photo links to its album. The animation stops when the header is off screen
 - The home page links to the page until January 2, 2027 (`data-until` on `#promo` in `index.html`).
 
 ## "Falta la tuya" video (`video/falta-la-tuya/`)
-A 15-second vertical video: one photo turns out to be a pixel of a giant portrait made of hundreds of different photos, and one place in the wall is still empty.
-- `python3 video/falta-la-tuya/prepare.py` downloads the photos from the public albums in `data/albums.json` (nothing is committed).
+A 15-second vertical video about one year of photos: one photo turns out to be a pixel of a giant portrait made of hundreds of photos of 2026, and one place in the wall is still empty.
+- `python3 video/falta-la-tuya/prepare.py` downloads the photos from the public albums of `YEAR` in `data/albums.json`. To choose the first photo, put it next to the script as `first-photo.jpg`. No photo is committed.
 - `python3 -m http.server 8000`, then `node video/falta-la-tuya/record.js es` (or `fr`) records `falta-la-tuya-es.mp4`.
-- Texts are in the `TEXT` block of `scene.js`; the first photo, the portraits and the photos around the frame are at the top of `prepare.py`.
-- Cuts are on the beat of `soundtrack.m4a` (103.4 BPM, music and effects made with ElevenLabs). `TOTAL` is the sum of the photo counts in `data/albums.json`.
+- Texts are in the `TEXT` block of `scene.js`; the portraits and the photos around the frame are at the top of `prepare.py`.
+- The figures (47,405 photos, 30 albums, 5 countries in 2026) come from `data/albums.json`; `prepare.py` prints them.
+- Cuts are on the beat of `soundtrack.m4a` (103.4 BPM, music and effects made with ElevenLabs).

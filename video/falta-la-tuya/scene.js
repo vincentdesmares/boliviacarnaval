@@ -1,4 +1,4 @@
-// "Falta la tuya": one photo turns out to be a pixel of a giant portrait made of thousands of photos.
+// "Falta la tuya": one photo turns out to be a pixel of a giant portrait made of hundreds of photos of the year.
 // The photos float at different depths; a portrait only appears when the camera is exactly at its viewpoint
 // (anamorphosis). Everything is a function of the time t and is cut on the beat of the music (103.4 BPM).
 // Each video frame is the average of several renders spread over the shutter time and the lens aperture,
@@ -20,11 +20,11 @@ const A = [B(6), B(10), B(14)];      // the three portraits
 const HOLE = B(18);                  // silence: the empty place
 const END = B(26);
 
-const TOTAL = 123333;                // sum of the photo counts in data/albums.json
+const TOTAL = 47405;                 // photos taken in 2026: sum of the counts in data/albums.json
 const TEXT = {
-  es: { hook: 'Mira bien esta foto.', one: 'foto', many: 'fotos', l2: ['9', 'países'], l3: ['7', 'años contigo'], w1: 'Falta', w2: 'la tuya.',
+  es: { hook: 'Mira bien esta foto.', many: 'fotos que tomé en 2026', l2: ['5', 'países'], l3: ['30', 'álbumes en un solo año'], w1: 'Falta', w2: 'la tuya.',
     e1: 'Sesión de fotos en Barcelona', e2: 'Del 26 de diciembre al 2 de enero', e3: '@boliviacarnaval', loc: 'es' },
-  fr: { hook: 'Regarde bien cette photo.', one: 'photo', many: 'photos', l2: ['9', 'pays'], l3: ['7', 'ans avec toi'], w1: 'Il manque', w2: 'la tienne.',
+  fr: { hook: 'Regarde bien cette photo.', many: 'photos prises en 2026', l2: ['5', 'pays'], l3: ['30', 'albums en un an'], w1: 'Il manque', w2: 'la tienne.',
     e1: 'Séance photo à Barcelone', e2: 'Du 26 décembre au 2 janvier', e3: '@boliviacarnaval', loc: 'fr' },
 }[LANG];
 
@@ -410,11 +410,11 @@ $('hook').textContent = TEXT.hook; $('e1').textContent = TEXT.e1; $('e2').textCo
 const put = (id, o, tr = '') => { const e = $(id); e.style.opacity = o; e.style.transform = tr; };
 function overlay(t) {
   put('hook', smooth(-0.3, 0, t) * (1 - smooth(B(1.7), B(2.2), t)), `translateY(${-smooth(B(1.7), B(2.2), t) * 1.5}vh)`);
-  const af = 0.95 * (1 - smooth(B(1.2), B(1.6), t)), as = 1 + 0.35 * (1 - outCubic((t + 0.05) / 0.3));
-  Object.assign($('af').style, { left: '19vw', width: '62vw', top: '27vh', height: '36vh' }); put('af', af, `scale(${as})`);
-  // counter: 1 photo... 123,333 photos when the first portrait appears
+  const af = 0.95 * (1 - smooth(B(1.2), B(1.6), t)), as = 1 + 0.25 * (1 - outCubic((t + 0.12) / 0.35));
+  Object.assign($('af').style, { left: '21vw', width: '58vw', top: '20vh', height: '37vh' }); put('af', af, `scale(${as})`);
+  // counter: from 1 to all the photos of the year when the first portrait appears
   const q = clamp01((t - B(2)) / (A[0] - B(2))), n = t >= A[0] ? TOTAL : Math.max(1, Math.round(Math.pow(TOTAL, Math.pow(q, 0.85))));
-  let num = n.toLocaleString(TEXT.loc, { useGrouping: 'always' }).replace(/\u202f|\u00a0/g, '\u202f'), lab = n === 1 ? TEXT.one : TEXT.many, since = A[0], on = smooth(B(2.8), B(3.2), t), off = B(9);
+  let num = n.toLocaleString(TEXT.loc, { useGrouping: 'always' }).replace(/\u202f|\u00a0/g, '\u202f'), lab = TEXT.many, since = A[0], on = smooth(B(2.8), B(3.2), t), off = B(9);
   if (t >= A[1] - 0.02) { [num, lab] = TEXT.l2; since = A[1]; on = 1; off = B(13); }
   if (t >= A[2] - 0.02) { [num, lab] = TEXT.l3; since = A[2]; on = 1; off = B(15.6); }
   $('num').textContent = num; $('lab').textContent = lab;
@@ -434,9 +434,9 @@ function frame(t, sub = subFor(t)) {
   placeCards(t, cameraAt(t)); sortCards();
   for (let n = 0; n < sub; n++) renderSub(Math.max(0, t + (n / sub - 0.5) * SHUTTER / FPS), n, sub);
   const g = gradePass.uniforms, last = A.reduce((m, a) => (t >= a - 0.001 ? a : m), -9);
-  g.uFlash.value = 0.30 * Math.exp(-(t - last) * 15) + 0.10 * Math.exp(-t * 9) + Math.pow(clamp01((t - END + B(0.42)) / B(0.42)), 2);
+  g.uFlash.value = 0.30 * Math.exp(-(t - last) * 15) + 0.03 * Math.exp(-t * 9) + Math.pow(clamp01((t - END + B(0.42)) / B(0.42)), 2);
   g.uCa.value = 0.006 * Math.exp(-(t - last) * 8) + 0.0008;
-  g.uFoot.value = smooth(HOLE, HOLE + 0.8, t) * (1 - smooth(END - B(0.8), END - B(0.4), t));
+  g.uFoot.value = 0.32 * (1 - smooth(B(1.2), B(2.2), t)) + smooth(HOLE, HOLE + 0.8, t) * (1 - smooth(END - B(0.8), END - B(0.4), t));
   g.uT.value = (t * 7.13) % 1; bloom.strength = lerp(0.05, 0.35, smooth(B(3), A[0], t)) + 0.35 * Math.exp(-(t - last) * 6);
   renderer.setRenderTarget(null); composer.render();
   overlay(t);

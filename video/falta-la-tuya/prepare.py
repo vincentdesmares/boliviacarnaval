@@ -1,64 +1,60 @@
 """Prepares the photos of the "Falta la tuya" video: python3 prepare.py  (needs Pillow, numpy and curl)
 
-Reads the public albums listed in data/albums.json, downloads each cover in high resolution and five other
-photos per album, and packs them into assets/ as raw texture layers for scene.js. Nothing in assets/ or
-photos/ is committed.
+Reads the public albums of YEAR listed in data/albums.json, downloads about 25 photos of each and packs them
+into assets/ as raw texture layers for scene.js. Photos are named album__index (index in the album page) or by
+the album alone for its cover. The first photo of the video is first-photo.jpg, next to this file, when it
+exists. Nothing in assets/ or photos/, nor first-photo.jpg, is committed.
 """
 import json, os, re, subprocess
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
-for d in ('photos/hi', 'photos/th', 'assets'):
+for d in ('photos/small', 'photos/large', 'assets'):
     os.makedirs(d, exist_ok=True)
-albums = json.load(open('../../data/albums.json'))
 
-# The first photo of the video, then the three giant portraits.
-HERO = '2026-05-lausanne'
-PORTRAITS = ['2025-10-barcelona-dia-de-la-hispanidad', '2019-03-carnaval-de-oruro-2019', '2026-09-paris-fete-de-la-banane']
+YEAR = '2026'
+PER_ALBUM = 26
+FIRST = '2026-10-barcelona-dia-de-la-hispanidad'     # used when first-photo.jpg is missing
+PORTRAITS = ['2026-03-london-monday-nicole', '2026-05-san-francisco-carnaval__265', '2026-09-paris-fete-de-la-banane']
+# Albums without dance photos.
+NO_DANCE = {'2026-02-paris-nouvel-an-chinois', '2026-09-velada-cena-valencia-urkupina-2026', '2026-01-luciel-izumi'}
 # Large photos: they fly closest to the camera and hang around the empty frame, in this order.
 LARGE = [
-    '2026-05-lausanne', '2025-10-barcelona-dia-de-la-hispanidad', '2025-07-carnaval-tropical-de-paris',
     '2026-08-madrid-urkupina-29', '2026-09-paris-carnaval-de-l-outre-mer', '2026-07-paris-carnaval-tropical',
-    '2026-03-london-monday-nicole', '2026-10-barcelona-dia-de-la-hispanidad', '2026-10-madrid-dia-de-la-hispanidad',
-    '2025-08-madrid-urkupina-dia-1', '2026-02-madrid-sabado', '2026-03-london-saturday',
-    '2026-05-bay-area-ss-cocha-park-photoshoot', '2026-05-kantuta-photoshoot', '2026-07-madrid-urkupina-22',
-    '2026-07-paris-morenada', '2026-08-madrid-urkupina-23', '2026-09-paris-fete-de-la-banane',
-    '2024-08-madrid', '2025-09-paris-fete-de-la-banane', '2026-07-barcelona-concurso-palera-duo',
-    '2026-07-barcelona-miski-tikas', '2024-12-barcelona-concurso-caporales-tinku', '2019-03-carnaval-de-oruro-2019',
-    '2025-05-san-leandro-kantuta', '2024-08-kantuta-usa-dc', '2025-06-carnaval-de-sarcelle',
-    '2025-08-bicentenario-paris', '2025-08-madrid-urkupina-dia-2', '2025-09-paris-fete-de-cochabamba',
-    '2026-01-ekeko-paris', '2026-03-paris-fete-du-mais', '2026-05-san-francisco-carnaval',
-    '2026-09-valencia-urkupina', '2023-07-zomercarnaval-rotterdam', '2023-12-virgen-de-urkupina-paris',
-    '2024-03-preshow-milena-warthon', '2025-02-paris-nouvel-an-chinois-tkss', '2025-03-oruro-carnaval',
-    '2025-07-paris-shooting-tour-eiffel-sucre', '2023-05-berlin-karneval-der-kulturen', '2024-09-kantutausa-sf-palace-of-fine-art',
-    '2025-02-oruro-ultimo-convite', '2025-03-cochabamba-corso-de-corso', '2025-05-paris-foire-de-paris',
-    '2025-05-san-francisco-carnaval-other-groups', '2025-06-carnaval-de-outre-mer-presentation-pre-carnaval', '2025-10-la-cigale-kalamarka',
-    '2025-12-navidena', '2026-04-san-simon-la-paz-studio', '2026-07-barcelona-tinkus-tiataco-usa',
-    '2022-07-carnaval-tropical-2022-hors-ss', '2023-02-oruro-v2', '2023-07-carnaval-tropical-de-paris',
-    '2024-03-saint-ouen',
+    '2026-02-madrid-sabado', '2026-03-london-saturday', '2026-10-madrid-dia-de-la-hispanidad',
+    '2026-05-bay-area-ss-cocha-park-photoshoot__011', '2026-02-madrid-sabado__057', '2026-07-paris-morenada__114',
+    '2026-02-madrid-sabado__276', '2026-10-barcelona-dia-de-la-hispanidad__209', '2026-04-foire-de-paris__113',
+    '2026-08-madrid-urkupina-29__034', '2026-03-london-saturday__138', '2026-10-barcelona-dia-de-la-hispanidad__034',
+    '2026-07-madrid-urkupina-22__219', '2026-03-london-stpatrick-parade__243', '2026-09-paris-carnaval-de-l-outre-mer__069',
+    '2026-08-madrid-urkupina-29__023', '2026-03-london-stpatrick-parade__069', '2026-05-bay-area-ss-cocha-park-photoshoot',
+    '2026-07-madrid-urkupina-22', '2026-07-paris-morenada', '2026-08-madrid-urkupina-23',
+    '2026-07-barcelona-concurso-palera-duo', '2026-07-barcelona-miski-tikas', '2026-01-ekeko-paris',
+    '2026-05-san-francisco-carnaval', '2026-09-valencia-urkupina', '2026-03-paris-fete-du-mais',
+    '2026-05-lausanne', '2026-03-london-stpatrick-parade', '2026-05-lausanne__173',
+    '2026-10-barcelona-dia-de-la-hispanidad__278', '2026-09-paris-fete-de-la-banane__023', '2026-03-london-stpatrick-parade__081',
+    '2026-07-madrid-urkupina-22__046', '2026-07-paris-carnaval-tropical__289', '2026-09-valencia-urkupina__185',
+    '2026-08-madrid-urkupina-29__162', '2026-03-london-stpatrick-parade__011', '2026-10-madrid-dia-de-la-hispanidad__011',
+    '2026-07-paris-morenada__057', '2026-04-foire-de-paris__046', '2026-09-valencia-urkupina__255',
+    '2026-08-madrid-urkupina-29__231', '2026-05-san-francisco-carnaval__011', '2026-10-madrid-dia-de-la-hispanidad__092',
+    '2026-03-paris-fete-du-mais__080', '2026-09-valencia-urkupina__000', '2026-03-london-stpatrick-parade__254',
+    '2026-10-barcelona-dia-de-la-hispanidad__104', '2026-03-london-stpatrick-parade__150', '2026-05-lausanne__023',
+    '2026-09-paris-fete-de-la-banane__046', '2026-10-barcelona-dia-de-la-hispanidad__000', '2026-10-madrid-dia-de-la-hispanidad__196',
+    '2026-08-madrid-urkupina-23__232', '2026-07-barcelona-miski-tikas__161', '2026-10-madrid-dia-de-la-hispanidad__081',
+    '2026-08-madrid-urkupina-29__127',
 ]
-# Samples left out of the mosaic: video thumbnails, objects, children, dark photos.
+# Left out of the mosaic: video thumbnails, objects, children, very dark photos.
 SKIP = {
-    '2019-03-carnaval-de-oruro-2019__0', '2019-08-fiesta-national-de-bolivia-2019__4', '2021-01-san-simon-la-paz__0',
-    '2021-01-san-simon-la-paz__1', '2021-01-san-simon-la-paz__2', '2021-02-san-simon-la-paz-paris-2021-02-07__1',
-    '2021-02-san-simon-la-paz-paris-2021-02-07__2', '2021-07-fete-de-la-paz-2021__1', '2021-08-berlin__2',
-    '2021-08-berlin__3', '2021-09-festival-tropical-de-paris__0', '2022-12-3eme-rencontre-mondiale-de-caporales-paris-france__0',
-    '2023-02-oruro-v2__2', '2024-02-saya-la-paz__0', '2024-02-saya-la-paz__1',
-    '2024-02-saya-la-paz__2', '2024-02-saya-la-paz__3', '2024-02-saya-la-paz__4',
-    '2024-08-urkupina-bergamo__2', '2024-08-urkupina-milan__3', '2024-09-zon-proyeccion-san-francisco__3',
-    '2024-12-barcelona-concurso-caporales-tinku__0', '2024-12-barcelona-concurso-caporales-tinku__3', '2025-02-cochabamba-bautismo__2',
-    '2025-02-cochabamba-bautismo__3', '2025-02-cochabamba-bautismo__4', '2025-04-open-house-la-paz__4',
-    '2025-05-san-francisco-carnaval-kantuta__4', '2025-05-ss-la-paz-germany__0', '2025-05-ss-la-paz-germany__1',
-    '2025-05-ss-la-paz-germany__2', '2025-06-san-simon-cocha-sarcelle__0', '2025-07-paris-shooting-tour-eiffel-sucre__0',
-    '2025-07-paris-shooting-tour-eiffel-sucre__1', '2025-07-paris-shooting-tour-eiffel-sucre__2', '2025-07-paris-shooting-tour-eiffel-sucre__3',
-    '2025-12-christmas-in-paris-sansimon__0', '2025-12-christmas-in-paris-sansimon__1', '2025-12-christmas-in-paris-sansimon__2',
-    '2025-12-christmas-in-paris-sansimon__3', '2025-12-christmas-in-paris-sansimon__4', '2026-02-paris-nouvel-an-chinois__4',
-    '2026-04-san-simon-la-paz-studio__0', '2026-04-san-simon-la-paz-studio__2', '2026-07-barcelona-concurso-palera-duo__0',
-    '2026-07-barcelona-concurso-palera-duo__2', '2026-08-madrid-urkupina-23__2', '2026-09-velada-cena-valencia-urkupina-2026__0',
-    '2026-09-velada-cena-valencia-urkupina-2026__1', '2026-09-velada-cena-valencia-urkupina-2026__2',
+    '2026-01-ekeko-paris__230', '2026-04-foire-de-paris__015', '2026-04-foire-de-paris__025',
+    '2026-04-foire-de-paris__056', '2026-04-foire-de-paris__067', '2026-05-bay-area-ss-cocha-park-photoshoot__115',
+    '2026-05-bay-area-ss-cocha-park-photoshoot__127', '2026-05-bay-area-ss-cocha-park-photoshoot__138', '2026-05-kantuta-photoshoot__011',
+    '2026-05-san-francisco-carnaval__276', '2026-07-barcelona-tinkus-tiataco-usa__000', '2026-07-madrid-urkupina-22__000',
+    '2026-07-madrid-urkupina-22__057', '2026-07-paris-llajtaymanta__018', '2026-07-paris-llajtaymanta__024',
+    '2026-07-paris-llajtaymanta__030', '2026-07-paris-llajtaymanta__061', '2026-07-paris-llajtaymanta__116',
+    '2026-07-paris-llajtaymanta__134', '2026-07-paris-llajtaymanta__140', '2026-07-paris-llajtaymanta__146',
+    '2026-07-paris-llajtaymanta__152', '2026-09-paris-fete-de-la-banane__265', '2026-10-madrid-dia-de-la-hispanidad__069',
 }
 
 
@@ -70,52 +66,57 @@ def curl(url, out):
 
 
 def album(a):
+    """The cover and the photos of an album page: {'album': url, 'album__000': url, ...}"""
     page = f"photos/{a['id']}.html"
     if not curl(a['link'], page):
-        return []
+        raise SystemExit(f"cannot read {a['id']}")
     html = open(page, errors='ignore').read()
     os.remove(page)
-    cover = re.search(r'og:image" content="(https://lh3[^"=]+)', html)
-    seen, photos = set(), []
+    found = {a['id']: re.search(r'og:image" content="(https://lh3[^"=]+)', html).group(1)}
+    seen, k = set(), 0
     for url, w, h in re.findall(r'\["(https://lh3\.googleusercontent\.com/pw/[^"=]+)",(\d+),(\d+)', html):
         if url not in seen:
             seen.add(url)
-            if int(w) > 1000 and int(h) > 1000:
-                photos.append(url)
-    jobs = [(cover.group(1) + '=w1600-h1600', f"photos/hi/{a['id']}.jpg")] if cover else []
-    step = max(1, len(photos) // 5)  # spread over the album
-    return jobs + [(u + '=w320-h320-p', f"photos/th/{a['id']}__{k}.jpg") for k, u in enumerate(photos[::step][:5])]
+            if int(w) > 900 and int(h) > 900:
+                found[f"{a['id']}__{k:03d}"] = url
+                k += 1
+    return found
 
 
-def print45(im):  # prints are 4:5
-    w = im.height * 0.8
-    if w > im.width:
-        h = im.width / 0.8
-        top = (im.height - h) / 2
-        return im.crop((0, int(top), im.width, int(top + h)))
-    x = (im.width - w) / 2
-    return im.crop((int(x), 0, int(x + w), im.height))
-
-
-def cover(name):
-    return Image.open(f'photos/hi/{name}.jpg').convert('RGB')
+def first_photo():
+    """4:5, sharpened after enlarging: it fills the screen at the start."""
+    im = Image.open('first-photo.jpg' if os.path.exists('first-photo.jpg') else f'photos/large/{FIRST}.jpg').convert('RGB')
+    w = min(im.width, im.height * 0.8) * 0.987
+    x = (im.width - w) / 2 + im.width * 0.0065
+    im = im.crop((int(x), 0, int(x + w), int(w / 0.8)))
+    return im.resize((2132, 2664), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.6, 45, 2))
 
 
 if __name__ == '__main__':
+    albums = [a for a in json.load(open('../../data/albums.json')) if a['date'].startswith(YEAR)]
     with ThreadPoolExecutor(4) as pool:
-        jobs = [j for found in pool.map(album, albums) for j in found]
-    with ThreadPoolExecutor(6) as pool:
-        print(sum(pool.map(lambda j: curl(*j), jobs)), 'of', len(jobs), 'photos')
+        urls = {k: v for found in pool.map(album, albums) for k, v in found.items()}
     small = []
-    for f in sorted(os.listdir('photos/th')):
-        if f[:-4] not in SKIP:
-            im = Image.open(f'photos/th/{f}').convert('RGB').resize((320, 320), Image.LANCZOS)
-            small.append(np.asarray(im.crop((32, 0, 288, 320)).convert('RGBA')))
-    np.stack(small).tofile('assets/a.bin')
-    large = [np.asarray(print45(cover(n)).resize((512, 640), Image.LANCZOS).convert('RGBA')) for n in LARGE]
-    np.stack(large).tofile('assets/b.bin')
-    print45(cover(HERO)).save('assets/hero.jpg', quality=95)
+    for a in albums:
+        if a['id'] in NO_DANCE:
+            continue
+        names = [n for n in urls if n.startswith(a['id'] + '__')]
+        step = max(1, len(names) / PER_ALBUM)  # spread over the album
+        small += [names[int(k * step)] for k in range(min(PER_ALBUM, len(names)))]
+    small = sorted(n for n in small if n not in SKIP)
+    # -p lets Google Photos crop around the faces
+    jobs = [(urls[n] + '=w256-h320-p', f'photos/small/{n}.jpg') for n in small]
+    jobs += [(urls[n] + '=w512-h640-p', f'photos/large/{n}-print.jpg') for n in LARGE]
+    jobs += [(urls[n] + '=w1800-h1800', f'photos/large/{n}.jpg') for n in PORTRAITS + [FIRST]]
+    with ThreadPoolExecutor(8) as pool:
+        print(sum(pool.map(lambda j: curl(*j), jobs)), 'of', len(jobs), 'photos')
+
+    def layers(files, size, out):
+        np.stack([np.asarray(Image.open(f).convert('RGB').resize(size, Image.LANCZOS).convert('RGBA')) for f in files]).tofile(out)
+    layers([f'photos/small/{n}.jpg' for n in small], (256, 320), 'assets/a.bin')
+    layers([f'photos/large/{n}-print.jpg' for n in LARGE], (512, 640), 'assets/b.bin')
+    first_photo().save('assets/hero.jpg', quality=94)
     for k, n in enumerate(PORTRAITS):
-        cover(n).save(f'assets/p{k + 1}.jpg', quality=95)
-    json.dump({'a': len(small), 'b': len(large)}, open('assets/meta.json', 'w'))
-    print(len(small), 'small and', len(large), 'large photos packed')
+        Image.open(f'photos/large/{n}.jpg').convert('RGB').save(f'assets/p{k + 1}.jpg', quality=95)
+    json.dump({'a': len(small), 'b': len(LARGE)}, open('assets/meta.json', 'w'))
+    print(YEAR, sum(a['photos'] or 0 for a in albums), 'photos', len(albums), 'albums', len({a['country'] for a in albums}), 'countries')
