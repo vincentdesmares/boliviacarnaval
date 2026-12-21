@@ -1,2 +1,6 @@
 # Videos recorded with regalo/record-video.js
 *.mp4
+# "Falta la tuya" video: photos and frames made by prepare.py and record.js
+video/*/photos/
+video/*/assets/
+video/*/frames-*/

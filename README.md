@@ -63,3 +63,10 @@ Each photo links to its album. The animation stops when the header is off screen
 - The videos' sound is `regalo/audio/soundtrack.m4a` (12.5 s, the same in every language): a Christmas and Andean instrumental
   and sound effects made with ElevenLabs, timed to the animation (the pen sounds play when "For:" is written).
 - The home page links to the page until January 2, 2027 (`data-until` on `#promo` in `index.html`).
+
+## "Falta la tuya" video (`video/falta-la-tuya/`)
+A 15-second vertical video: one photo turns out to be a pixel of a giant portrait made of hundreds of different photos, and one place in the wall is still empty.
+- `python3 video/falta-la-tuya/prepare.py` downloads the photos from the public albums in `data/albums.json` (nothing is committed).
+- `python3 -m http.server 8000`, then `node video/falta-la-tuya/record.js es` (or `fr`) records `falta-la-tuya-es.mp4`.
+- Texts are in the `TEXT` block of `scene.js`; the first photo, the portraits and the photos around the frame are at the top of `prepare.py`.
+- Cuts are on the beat of `soundtrack.m4a` (103.4 BPM, music and effects made with ElevenLabs). `TOTAL` is the sum of the photo counts in `data/albums.json`.
